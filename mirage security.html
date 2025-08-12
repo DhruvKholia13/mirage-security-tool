@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirage - AI Deception Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #030712; /* Gray-950 */
+        }
+        .glass-pane {
+            background: rgba(17, 24, 39, 0.6); /* Gray-900 with 60% opacity */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(55, 65, 81, 0.3); /* Gray-700 with 30% opacity */
+        }
+        .attack-path-node {
+            transition: all 0.5s ease-in-out;
+        }
+        .attack-path-line {
+            transition: all 0.5s ease-in-out;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 2s linear forwards;
+        }
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        .pulse {
+            animation: pulse-animation 2s infinite;
+        }
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="text-gray-300">
+
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-7xl glass-pane rounded-2xl shadow-2xl p-6 md:p-8">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-6 border-b border-gray-700 pb-4">
+                <div class="flex items-center">
+                     <svg class="h-10 w-10 text-cyan-400 mr-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 8.25h13.5m-13.5 7.5h13.5m-1.5-15l-1.5 18m-12-18l1.5 18" />
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">Mirage</h1>
+                        <p class="text-sm text-gray-400">AI-Powered Active Deception Platform</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p id="status" class="text-green-400 font-semibold">SYSTEM NOMINAL</p>
+                    <p class="text-xs text-gray-500">Last Check: Just now</p>
+                </div>
+            </div>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Left Column: Campaign & Attacker Profile -->
+                <div class="lg:col-span-1 flex flex-col gap-6">
+                    <!-- Campaign Manager -->
+                    <div class="glass-pane p-6 rounded-xl h-fit">
+                        <h3 class="text-lg font-semibold text-white mb-4">Deception Campaign Manager</h3>
+                        <p class="text-sm text-gray-400 mb-4">Deploy a dynamic deception campaign to lure and analyze adversaries.</p>
+                        <select id="campaignType" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 mb-4 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option value="ransomware">Ransomware Bait</option>
+                            <option value="insider">Malicious Insider</option>
+                            <option value="apt">APT Simulation</option>
+                        </select>
+                        <button id="deployBtn" class="w-full bg-cyan-500 hover:bg-cyan-600 text-gray-900 font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105 flex items-center justify-center gap-2">
+                            <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.82m5.84-2.56a16.956 16.956 0 01-1.232 7.38h-4.612a16.956 16.956 0 01-1.232-7.38m1.232-7.38a16.956 16.956 0 017.38 1.232m-7.38-1.232a16.956 16.956 0 00-7.38 1.232m12.32 4.612a16.956 16.956 0 01-7.38 1.232M3.87 10.63a16.956 16.956 0 011.232-7.38m7.38 1.232a16.956 16.956 0 011.232 7.38M12 3v9m-9 9h18" /></svg>
+                            <span id="deployBtnText">Deploy Campaign</span>
+                        </button>
+                    </div>
+
+                    <!-- Attacker Profile -->
+                    <div id="attackerProfile" class="glass-pane p-6 rounded-xl hidden">
+                        <h3 class="text-lg font-semibold text-white mb-4">AI-Generated Attacker Profile</h3>
+                        <div id="profileContent" class="space-y-3 text-sm">
+                            <!-- Profile will be injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Attack Path & Intel -->
+                <div class="lg:col-span-2 flex flex-col gap-6">
+                    <!-- Attack Path Visualization -->
+                    <div class="glass-pane p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold text-white mb-4">Real-time Attack Path Analysis</h3>
+                        <div id="attackPathContainer" class="bg-gray-900/50 p-4 rounded-lg min-h-[300px] flex items-center justify-center">
+                            <p id="attackPathPlaceholder" class="text-gray-500">Awaiting adversary activity...</p>
+                            <svg id="attackPathSvg" width="100%" height="300" class="hidden"></svg>
+                        </div>
+                    </div>
+                     <!-- Threat Intel Feed -->
+                    <div class="glass-pane p-6 rounded-xl">
+                        <h3 class="text-lg font-semibold text-white mb-4">Automated Threat Intelligence</h3>
+                        <div id="intelFeed" class="space-y-2 h-40 overflow-y-auto pr-2 text-sm">
+                           <p id="intelPlaceholder" class="text-gray-500">No IoCs generated yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const deployBtn = document.getElementById('deployBtn');
+        const deployBtnText = document.getElementById('deployBtnText');
+        const statusEl = document.getElementById('status');
+        const attackerProfile = document.getElementById('attackerProfile');
+        const profileContent = document.getElementById('profileContent');
+        const attackPathContainer = document.getElementById('attackPathContainer');
+        const attackPathPlaceholder = document.getElementById('attackPathPlaceholder');
+        const attackPathSvg = document.getElementById('attackPathSvg');
+        const intelFeed = document.getElementById('intelFeed');
+        const intelPlaceholder = document.getElementById('intelPlaceholder');
+
+        // --- Simulation Data ---
+        const attackSteps = [
+            { name: "Initial Access", detail: "Phishing lure clicked by decoy user account.", ttp: "T1566.001", time: 1000 },
+            { name: "Execution", detail: "Malicious script `runner.ps1` executed via PowerShell.", ttp: "T1059.001", time: 2000 },
+            { name: "Persistence", detail: "Scheduled task created for recurring execution.", ttp: "T1053.005", time: 2500 },
+            { name: "Discovery", detail: "Network share enumeration using `net view`.", ttp: "T1135", time: 2000 },
+            { name: "Lateral Movement", detail: "Attempted PsExec to decoy file server.", ttp: "T1570", time: 3000 },
+            { name: "Collection", detail: "Staging sensitive-looking decoy files.", ttp: "T1005", time: 1500 },
+            { name: "Exfiltration", detail: "Attempted data exfiltration over DNS tunnel.", ttp: "T1048.003", time: 2500 }
+        ];
+
+        const attackerProfiles = {
+            ransomware: {
+                title: "FIN-11 (Ransomware Affiliate)",
+                skill: "Intermediate",
+                objective: "Deploy ransomware, data exfiltration for double extortion.",
+                tools: "Cobalt Strike, PowerShell, PsExec, Rclone",
+                color: "text-red-400"
+            },
+            insider: {
+                title: "Disgruntled Insider",
+                skill: "Low",
+                objective: "Data theft, disruption of services.",
+                tools: "Standard OS utilities, USB drives, personal cloud storage",
+                color: "text-yellow-400"
+            },
+            apt: {
+                title: "APT-29 (State-Sponsored)",
+                skill: "High",
+                objective: "Long-term persistence, intelligence gathering.",
+                tools: "Custom malware, living-off-the-land techniques, C2 over legitimate services",
+                color: "text-purple-400"
+            }
+        };
+
+        const iocs = [
+            { type: "HASH", value: "e4d909c290d0fb1ca068ffaddf22cbd0", desc: "runner.ps1" },
+            { type: "IP", value: "172.217.16.14", desc: "C2 Server" },
+            { type: "DOMAIN", value: "bad-actor-dns.net", desc: "DNS Tunneling" },
+            { type: "REG_KEY", value: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater", desc: "Persistence" }
+        ];
+
+        // --- Functions ---
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function resetUI() {
+            attackerProfile.classList.add('hidden');
+            profileContent.innerHTML = '';
+            attackPathSvg.innerHTML = '';
+            attackPathSvg.classList.add('hidden');
+            attackPathPlaceholder.classList.remove('hidden');
+            intelFeed.innerHTML = '<p id="intelPlaceholder" class="text-gray-500">No IoCs generated yet.</p>';
+            deployBtn.disabled = false;
+            deployBtnText.textContent = 'Deploy Campaign';
+            statusEl.textContent = 'SYSTEM NOMINAL';
+            statusEl.className = 'text-green-400 font-semibold';
+        }
+
+        function drawAttackPath(stepIndex) {
+            const step = attackSteps[stepIndex];
+            const svgNS = "http://www.w3.org/2000/svg";
+            const totalWidth = attackPathSvg.clientWidth;
+            const totalHeight = attackPathSvg.clientHeight;
+            
+            const nodeRadius = 15;
+            const nodeY = totalHeight / 2;
+            const nodeX = (totalWidth / (attackSteps.length + 1)) * (stepIndex + 1);
+
+            // Draw Line
+            if (stepIndex > 0) {
+                const prevNodeX = (totalWidth / (attackSteps.length + 1)) * stepIndex;
+                const line = document.createElementNS(svgNS, "line");
+                line.setAttribute('x1', prevNodeX);
+                line.setAttribute('y1', nodeY);
+                line.setAttribute('x2', nodeX);
+                line.setAttribute('y2', nodeY);
+                line.setAttribute('stroke', '#374151');
+                line.setAttribute('stroke-width', '2');
+                line.classList.add('attack-path-line');
+                attackPathSvg.appendChild(line);
+            }
+
+            // Draw Node
+            const g = document.createElementNS(svgNS, 'g');
+            g.classList.add('attack-path-node', 'opacity-0');
+            
+            const circle = document.createElementNS(svgNS, "circle");
+            circle.setAttribute('cx', nodeX);
+            circle.setAttribute('cy', nodeY);
+            circle.setAttribute('r', nodeRadius);
+            circle.setAttribute('fill', '#1f2937');
+            circle.setAttribute('stroke', '#4f46e5');
+            circle.setAttribute('stroke-width', '2');
+            
+            const text = document.createElementNS(svgNS, "text");
+            text.setAttribute('x', nodeX);
+            text.setAttribute('y', nodeY + 35);
+            text.setAttribute('fill', '#d1d5db');
+            text.setAttribute('font-size', '12');
+            text.setAttribute('text-anchor', 'middle');
+            text.textContent = step.name;
+
+            const ttpText = document.createElementNS(svgNS, "text");
+            ttpText.setAttribute('x', nodeX);
+            ttpText.setAttribute('y', nodeY + 50);
+            ttpText.setAttribute('fill', '#6b7280');
+            ttpText.setAttribute('font-size', '10');
+            ttpText.setAttribute('text-anchor', 'middle');
+            ttpText.textContent = step.ttp;
+
+            g.appendChild(circle);
+            g.appendChild(text);
+            g.appendChild(ttpText);
+            attackPathSvg.appendChild(g);
+
+            setTimeout(() => g.classList.remove('opacity-0'), 50);
+        }
+
+        function showAttackerProfile() {
+            const campaign = document.getElementById('campaignType').value;
+            const profile = attackerProfiles[campaign];
+            
+            attackerProfile.classList.remove('hidden');
+            profileContent.innerHTML = `
+                <div class="flex justify-between items-baseline"><p class="font-semibold text-gray-400">CLASSIFICATION:</p><p class="${profile.color} font-bold">${profile.title}</p></div>
+                <div class="flex justify-between items-baseline"><p class="font-semibold text-gray-400">SKILL LEVEL:</p><p>${profile.skill}</p></div>
+                <div class="flex justify-between items-baseline"><p class="font-semibold text-gray-400">OBJECTIVE:</p><p class="text-right">${profile.objective}</p></div>
+                <div class="flex justify-between items-baseline"><p class="font-semibold text-gray-400">TOOLS:</p><p class="text-right">${profile.tools}</p></div>
+            `;
+        }
+        
+        function addIntel(ioc) {
+            const intelPlaceholderEl = document.getElementById('intelPlaceholder');
+            if(intelPlaceholderEl) intelPlaceholderEl.remove();
+
+            const entry = document.createElement('div');
+            entry.className = 'bg-gray-800/50 p-2 rounded-md flex items-center gap-3 opacity-0 transition-opacity';
+            entry.innerHTML = `
+                <span class="font-mono text-xs ${ioc.type === 'IP' ? 'text-red-400' : 'text-cyan-400'} bg-gray-900 px-2 py-1 rounded">${ioc.type}</span>
+                <code class="flex-grow text-gray-300">${ioc.value}</code>
+                <span class="text-gray-500 text-xs">${ioc.desc}</span>
+            `;
+            intelFeed.appendChild(entry);
+            setTimeout(() => entry.classList.remove('opacity-0'), 50);
+            intelFeed.scrollTop = intelFeed.scrollHeight;
+        }
+
+        async function startSimulation() {
+            resetUI();
+            deployBtn.disabled = true;
+            deployBtnText.textContent = 'Campaign Active...';
+            statusEl.textContent = 'ADVERSARY DETECTED';
+            statusEl.className = 'text-red-400 font-semibold pulse';
+
+            await sleep(1000);
+            attackPathPlaceholder.classList.add('hidden');
+            attackPathSvg.classList.remove('hidden');
+            
+            showAttackerProfile();
+
+            for (let i = 0; i < attackSteps.length; i++) {
+                await sleep(attackSteps[i].time);
+                drawAttackPath(i);
+                
+                // Randomly add IoCs based on steps
+                if (i === 1) addIntel(iocs[0]);
+                if (i === 4) addIntel(iocs[1]);
+                if (i === 6) {
+                    addIntel(iocs[2]);
+                    addIntel(iocs[3]);
+                }
+            }
+
+            await sleep(1000);
+            statusEl.textContent = 'THREAT NEUTRALIZED';
+            statusEl.className = 'text-blue-400 font-semibold';
+            statusEl.classList.remove('pulse');
+            deployBtn.disabled = false;
+            deployBtnText.textContent = 'Deploy New Campaign';
+        }
+
+        // --- Event Listeners ---
+        deployBtn.addEventListener('click', startSimulation);
+
+    </script>
+
+</body>
+</html>
